@@ -73,6 +73,12 @@ function requireDb() {
  */
 export async function ensureAnonymousAuth() {
   if (!auth) throw new Error('Firebase is not configured.');
+  // currentUser is null until Auth finishes restoring the persisted
+  // session from IndexedDB — checking it immediately made a staffer who
+  // opened this page get signed in anonymously, replacing their real
+  // session suite-wide (Tags/Stinger/etc. then fail with
+  // "Missing or insufficient permissions").
+  await auth.authStateReady();
   if (auth.currentUser) return auth.currentUser;
   const cred = await signInAnonymously(auth);
   return cred.user;
