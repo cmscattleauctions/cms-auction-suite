@@ -42,8 +42,8 @@ export function renderTable(container, records, ctx) {
   const headCells = isCreated
     ? [...lead, ['Usage', 'vm-col-usage'], ['Published', 'vm-col-published'], ['Added', 'vm-col-added']]
     : showWorkingOn
-      ? [...lead, ['Status', ''], ['Working On', 'vm-col-workingon'], ['Added', 'vm-col-added']]
-      : [...lead, ['Status', ''], ['Added', 'vm-col-added']];
+      ? [...lead, ['Status', 'vm-col-status'], ['Working On', 'vm-col-workingon'], ['Added', 'vm-col-added']]
+      : [...lead, ['Status', 'vm-col-status'], ['Added', 'vm-col-added']];
   const colspan = headCells.length;
 
   container.innerHTML = `
@@ -140,7 +140,9 @@ function initialsFor(name) {
 /**
  * Video ID gets its own column with a copy button (the ID is what gets
  * pasted into lookups/listings); the exception dot and Has Tags badge
- * ride along here since this is the row's leading identifier.
+ * ride along here since this is the row's leading identifier. The
+ * consignor line is hidden on desktop (it has its own column) and shown
+ * on phones, where the Consignor column is dropped to save width.
  */
 function videoIdCell(r, context) {
   return `
@@ -151,6 +153,7 @@ function videoIdCell(r, context) {
           <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.3" stroke="currentColor" stroke-width="1.3"/><path d="M3 10.5H2.5A1.5 1.5 0 0 1 1 9V2.5A1.5 1.5 0 0 1 2.5 1H9A1.5 1.5 0 0 1 10.5 2.5V3" stroke="currentColor" stroke-width="1.3"/></svg>
         </button>
       </div>
+      <div class="vm-videoid-consignor">${escapeHtml(r.consignorName)}</div>
       ${r.hasTags ? `<span class="vm-tag-badge">Has Tags</span>` : ''}
     </div>`;
 }
@@ -261,7 +264,7 @@ function readyRowHtml(r, ctx, showWorkingOn) {
       <td class="vm-col-consignor">${consignorCell(r)}</td>
       <td class="vm-col-cattle">${cattleCell(r, ctx)}</td>
       <td class="vm-col-clips">${clipsCell(r)}</td>
-      <td>${statusIssueCell(r)}</td>
+      <td class="vm-col-status">${statusIssueCell(r)}</td>
       ${showWorkingOn ? `<td class="vm-col-workingon">${workingOnCell(r)}</td>` : ''}
       <td class="vm-col-added">${addedCell(r)}</td>
     </tr>`;
